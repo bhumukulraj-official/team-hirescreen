@@ -1,6 +1,6 @@
 # Product requirements — HireScreen
 
-Status: approved for build. Budget envelope: ₹22,000.
+Status: approved for build. Budget envelope: ₹32,000.
 
 ## Business problem
 Recruiters read every resume to see whether required skills are even mentioned. The original business claims are supplied assumptions, not independently validated market statistics.

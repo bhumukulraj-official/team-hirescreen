@@ -23,8 +23,8 @@ Required phrases score pasted or PDF resumes and show the matching snippet. The 
 - **F4:** Sort by that score for recruiter review and CSV export. Do not reject a candidate.
 
 ## Budget the request would carry
-- Proposed: ₹22,000
-- Same amount in paise for `POST /requests`: 2200000
+- Proposed: ₹32,000
+- Same amount in paise for `POST /requests`: 3200000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set

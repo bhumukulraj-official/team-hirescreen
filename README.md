@@ -1,6 +1,6 @@
 # HireScreen - Keyword Resume Screener
 
-- Provisional development budget: **₹22,000** (bounded pilot MVP); within the owner's ₹2,000–₹50,000 range. Tax treatment is unconfirmed.
+- Provisional development budget: **₹32,000** (bounded pilot MVP); within the ₹25,000–₹35,000 project range. Tax treatment is unconfirmed.
 - Intended buyer: Recruitment Agency. This describes a target persona, not a verified customer.
 - Build concept: Required phrases score pasted or PDF resumes and show the matching snippet. The score is a count, not a hiring decision.
 - Client preview: seeded screens cover the pilot. No model API and no live provider account.
