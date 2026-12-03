@@ -1,40 +1,50 @@
 # Architecture — HireScreen
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹32,000 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Decision records are in `adr/`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹32,000 envelope realistic. Preview stack: `Next.js, PDF text extraction, PostgreSQL`. Select maintained supported versions during implementation. Build the client preview without a language, speech, vision, or image model. Seeded data must be enough to click through F1–F4 without a provider account.
 
-Modules: identity/configuration → resume, vacancy, phrase match. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with server-side domain modules and a PDF text-extraction library.** Modules: recruiter identity → vacancy/phrase-list versioning → pasted/PDF resume intake/private storage → text extraction → literal required-count scoring/snippets → sorted review → CSV export → audit. Every mutation passes server-side validation and recruiter-scope authorization. No OCR, LLM, ranking model, ATS or auto-rejection module exists.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: vacancy/phrase list → resume intake/extraction → required/nice literal matches → score/snippets → recruiter sort/review → CSV. Extraction and scoring are synchronous at the 50-resume limit and idempotent by resume + phrase-list version. Failed PDFs remain unscored and visible.
 
-## Conceptual data model
-- `Vacancy(criteria,version)`
-- `Resume(candidateId,objectKey,consentAt)`
-- `Match(resumeId,phrase,snippet,score)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Vacancy(id,businessId,title,status,currentPhraseListVersion)` — Recruiter read/write; Worker read.
+- `PhraseList(id,vacancyId,version,createdBy)` and `Phrase(id,phraseListId,kind,value)` — Recruiter read/write; Worker read. Kind is `required` or `nice_to_have`.
+- `Resume(id,vacancyId,candidateRef,sourceKey,pastedText,extractedText,consentStatus,status,failureReason)` — Recruiter read/create; Worker read/extract. Unique vacancy + candidate reference where approved. Maximum 50 per vacancy.
+- `Score(id,resumeId,phraseListVersion,requiredMatched,requiredTotal,status,createdAt)` — Recruiter read; Worker create. Unique resume + phrase-list version.
+- `Finding(id,scoreId,phraseId,matched,snippet,positions)` — Recruiter read; Worker create. Unique score + phrase.
+- `ExportBatch(id,vacancyId,phraseListVersion,exportNumber,status,fileKey,createdBy,createdAt)` — Recruiter read/create; Worker render. Unique export ID/number.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Recruiter read; service append. Redact candidate/source data.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Resume sources/PDFs are private. Scores and exports retain phrase-list version. Exact constraints/retention are implemented after HS-01 to HS-07 close.
 
 ## State flow and invariants
+
 `added → text_ready → scored → exported`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+- Successful paste/extraction: `added → text_ready`; failed/scanned PDF remains `added` with a visible failure and no score.
+- Successful scoring: `text_ready → scored`; phrase-list edits create a new version and require explicit re-score, preserving prior scores.
+- Recruiter review does not reject a candidate; sorting/filtering only changes the view.
+- Successful export: `scored → exported`; failed export leaves `scored` and a retryable export. Re-export uses the same export ID/version and does not duplicate the batch.
+- Re-scoring the same resume + phrase-list version is idempotent and does not duplicate findings.
+
+Reject invalid transitions and stale versions. A failed extraction/export leaves the prior state unchanged and visible for retry.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-recruiter scope. Every vacancy, resume, score and export query checks recruiter ownership; anonymous access is denied.
+- Use one maintained operator auth mechanism with secure sessions. Worker may extract/score but cannot change phrases, reject candidates or export.
+- Validate PDF type/page/size, pasted-text length, phrase entries and export fields; parameterize database access. Escape snippets and spreadsheet formulas.
+- Store PDFs privately and serve authorized downloads. Record audit for vacancy, intake, scoring, export and denied attempts.
+- Use synthetic resumes until production approval. Agree candidate consent/notice, retention/deletion and backup before real candidate data.
 
 ## Product-specific safety / design decisions
-- Score only the phrases the recruiter listed.
-- The score is a keyword count, not a hiring decision.
-- The preview batch limit is 50 resumes.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Matching is literal and case-insensitive with no stemming, synonyms, translation or regex.
+- Score is the count of distinct required phrases found; nice-to-have matches are informational and do not change it.
+- Failed/scanned PDFs are unscored, never converted into a fabricated zero.
+- No candidate is auto-rejected; the recruiter makes all decisions.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `adr/`.
