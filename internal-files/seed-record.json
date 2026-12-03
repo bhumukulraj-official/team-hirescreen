@@ -1,0 +1,129 @@
+{
+  "repoName": "team-hirescreen",
+  "lane": "team",
+  "productName": "HireScreen",
+  "displayTitle": "HireScreen - Keyword Resume Screener",
+  "sourceFolder": "nestlancer-documentation/projects/06-hirescreen-ai",
+  "stage": "planning",
+  "seedStatus": "not_seeded",
+  "notes": [
+    "Copied from the planning pack. No quote has been issued, no payment has been received, and no delivery has been accepted.",
+    "Request budget on the studio API is paise. Quote line items are rupees. Payment amounts are paise.",
+    "Assign a real Nestlancer client account before writing seed JSON. Do not mark this project completed in seed until handover evidence exists."
+  ],
+  "request": {
+    "title": "HireScreen - Keyword Resume Screener",
+    "description": "Recruiters read every resume to see whether required skills are even mentioned. The original business claims are supplied assumptions, not independently validated market statistics.",
+    "buildConcept": "Required phrases score pasted or PDF resumes and show the matching snippet. The score is a count, not a hiring decision.",
+    "intendedBuyer": "Recruitment Agency",
+    "clientAccount": null,
+    "category": "webDevelopment",
+    "currency": "INR",
+    "budget": {
+      "proposedRupees": 22000,
+      "proposedPaise": 2200000,
+      "minPaise": 2200000,
+      "maxPaise": 2200000,
+      "flexible": false
+    },
+    "requirements": [
+      "F1: Create one vacancy with a required-phrase list and a nice-to-have list.",
+      "F2: Add up to 50 resumes by pasted text or by PDF text extraction.",
+      "F3: Score each resume by how many required phrases appear, and show the matching snippet.",
+      "F4: Sort by that score for recruiter review and CSV export. Do not reject a candidate."
+    ],
+    "timeline": null
+  },
+  "quote": {
+    "status": "not_issued",
+    "currency": "INR",
+    "taxPercentage": null,
+    "taxNote": "Tax treatment is unconfirmed. Hosting, domains, messaging, API fees and payment transaction fees are excluded and paid by the client.",
+    "totalRupees": 22000,
+    "totalPaise": 2200000,
+    "pilotLabel": "bounded pilot MVP",
+    "lineItems": [
+      {
+        "description": "Brief, prototype and provider feasibility",
+        "quantity": 1,
+        "unitPriceRupees": 4400,
+        "unitPricePaise": 440000
+      },
+      {
+        "description": "Implement the approved pilot workflow",
+        "quantity": 1,
+        "unitPriceRupees": 12100,
+        "unitPricePaise": 1210000
+      },
+      {
+        "description": "Acceptance tests and defect corrections",
+        "quantity": 1,
+        "unitPriceRupees": 3300,
+        "unitPricePaise": 330000
+      },
+      {
+        "description": "Deployment instructions and handover",
+        "quantity": 1,
+        "unitPriceRupees": 2200,
+        "unitPricePaise": 220000
+      }
+    ],
+    "schedule": {
+      "label": "50/50",
+      "advance": {
+        "when": "accepted quote/agreement",
+        "rupees": 11000,
+        "paise": 1100000
+      },
+      "final": {
+        "when": "agreed final review gate",
+        "rupees": 11000,
+        "paise": 1100000
+      }
+    },
+    "revisionsIncluded": null,
+    "requiresContract": null,
+    "validUntil": null,
+    "excludedScope": "Autonomous rejection, background checks, ATS integrations, production 500-resume SLA. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+  },
+  "delivery": {
+    "status": "not_started",
+    "truthfulDescription": "proposed HireScreen pilot for Recruitment Agency",
+    "gates": [
+      {
+        "id": "M1",
+        "name": "M1 — scope feasibility",
+        "evidence": "F1 inputs, sample data, access/permissions and provider sandbox success",
+        "clientApproval": "Owner approves bounded scope and baseline fixtures",
+        "status": "pending"
+      },
+      {
+        "id": "M2",
+        "name": "M2 — reviewable pilot",
+        "evidence": "Demonstrate F1–F4 and failure handling on staging",
+        "clientApproval": "Owner reviews artifacts and requests in-scope corrections",
+        "status": "pending"
+      },
+      {
+        "id": "M3",
+        "name": "M3 — handover",
+        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "clientApproval": "Named signatory records final acceptance",
+        "status": "pending"
+      }
+    ],
+    "goNoGo": [
+      "Score only the phrases the recruiter listed.",
+      "The score is a keyword count, not a hiring decision.",
+      "The preview batch limit is 50 resumes."
+    ],
+    "repositoryUrl": null,
+    "deploymentUrl": null,
+    "acceptance": {
+      "signatory": null,
+      "date": null
+    },
+    "paymentsReceived": [],
+    "finalDelivery": null
+  }
+}
